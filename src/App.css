@@ -132,6 +132,28 @@ body {
   font-size: 1.1rem;
 }
 
+.section {
+  margin-bottom: 2rem;
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.section-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 1rem 0;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.native-token-card {
+  background: linear-gradient(135deg, rgba(136, 102, 221, 0.05) 0%, rgba(136, 102, 221, 0.1) 100%);
+  border-color: var(--primary-purple);
+}
+
 .tokens-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));

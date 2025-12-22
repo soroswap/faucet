@@ -1,20 +1,8 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import { tokensJson } from './assets/tokens'
-
-interface Token {
-  name: string;
-  contract: string;
-  code: string;
-  icon: string;
-  decimals: number;
-  issuer?: string;
-}
-
-interface NetworkTokens {
-  network: string;
-  assets: Token[];
-}
+import { nativeTokens, XLM_CONTRACT_TESTNET } from './assets/nativeTokens'
+import type { Token, NetworkTokens } from './types'
 
 async function mintToken(walletAddress: string, contract: string): Promise<void> {
   const url = `https://api.soroswap.finance/api/faucet?address=${walletAddress}&contract=${contract}`;
@@ -44,9 +32,8 @@ function App() {
     const testnet = (tokensJson as NetworkTokens[]).find(n => n.network === 'testnet');
     if (testnet) {
       const filteredTokens = testnet.assets.filter(
-        (token: Token) => token.contract !== 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC'
+        (token: Token) => token.contract !== XLM_CONTRACT_TESTNET
       );
-      console.log("🚀 | App | filteredTokens:", filteredTokens)
       setTestnetTokens(filteredTokens);
     }
     setLoading(false);
@@ -115,11 +102,46 @@ function App() {
             </div>
           )}
 
+          <div className="section">
+            <h2 className="section-title">Native Token</h2>
+            <div className="tokens-grid">
+              {nativeTokens.map((token) => (
+                <div key={token.contract} className="token-card native-token-card">
+                  <div className="token-info">
+                    {token.icon && (
+                      <img src={token.icon} alt={token.name} className="token-icon" />
+                    )}
+                    <div className="token-details">
+                      <div className="token-code">{token.code}</div>
+                      <div className="token-name">{token.name}</div>
+                      <button
+                        onClick={() => handleCopyAddress(token.contract)}
+                        className="contract-address"
+                        title={token.contract}
+                      >
+                        {copiedContract === token.contract ? '✓ Copied!' : truncateAddress(token.contract)}
+                      </button>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => handleMint(token)}
+                    disabled={mintingToken === token.contract}
+                    className="mint-button"
+                  >
+                    {mintingToken === token.contract ? 'Minting...' : 'Mint'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
           {loading ? (
             <div className="loading">Loading tokens...</div>
           ) : (
-            <div className="tokens-grid">
-              {testnetTokens.map((token) => (
+            <div className="section">
+              <h2 className="section-title">Testnet Tokens</h2>
+              <div className="tokens-grid">
+                {testnetTokens.map((token) => (
                 <div key={token.contract} className="token-card">
                   <div className="token-info">
                     {token.icon && (
@@ -146,6 +168,7 @@ function App() {
                   </button>
                 </div>
               ))}
+              </div>
             </div>
           )}
         </div>
