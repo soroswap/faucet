@@ -21,7 +21,7 @@ React 19 + TypeScript 5.9 + Vite 7, ESLint 9 flat config (`package.json:12-29`, 
 | `src/assets/tokens.ts` | Vendored token catalog per network. |
 | `src/assets/nativeTokens.ts` | XLM entry and `XLM_CONTRACT_TESTNET` (`src/assets/nativeTokens.ts:3`). |
 | `src/types.ts` | `Token`, `NetworkTokens`. |
-| `docs/modules/` | Living module docs, see the convention below. |
+| `docs/modules/` | Module docs, see "Module docs" below. |
 
 ## How to run
 
@@ -51,16 +51,14 @@ No test script and no test runner exist.
 - **Soroswap token contracts on testnet/standalone**: contract IDs are copied into `src/assets/tokens.ts` and `src/assets/nativeTokens.ts:3`. They must stay in sync with whatever the faucet API can mint. There is no import of a shared token-list package; `package.json:12-15` lists only React.
 - **Consumers**: nothing in this repo references a downstream PaltaLabs/Soroswap repo, and no consumer could be verified from inside this repository. Whether the Soroswap frontend links to this faucet is _TBD, unverified_.
 
-## Module Documentation Convention (MANDATORY)
+## Module docs
 
-Every module has a living doc at `docs/modules/<module>.md` (flat file, one per module). `docs/modules/README.md` is the index that routes a module's source path to its doc.
+`docs/modules/README.md` routes each source path to one doc. Before changing a module, read only its doc, never the whole folder.
 
-**Progressive disclosure: do NOT load all docs at once.** Before touching a module, open `docs/modules/README.md`, find the ONE doc matching the code you are changing, and read only that.
+A module doc holds only what the code can't tell you: quirks, invariants, footguns, and contracts with other modules. No file maps, endpoint lists, changelogs or dates; git has the history.
 
-**The workflow rule:**
-1. Before modifying a module, read its `docs/modules/<module>.md` first.
-2. After modifying a module, update its doc in the same change. New behavior, new gotchas, dependency changes, all go in before the work is done. Bump "Last verified".
-3. Doc claims must be verified against source and cite `file:line`. Never document something you have not confirmed exists.
-4. Adding a new module? Create its `docs/modules/<module>.md` and add a row to `docs/modules/README.md` in the same change.
-
-Docs follow a shared template: Purpose, Structure, Endpoints/Public surface, Key methods (`file:line`), Dependencies, Gotchas & invariants, Testing.
+- Update the doc only when your change adds, changes or invalidates one of those. Rewrite the affected lines and delete what is no longer true; don't append.
+- Budget: 150 lines and 8 KB per doc. Over budget means prune before adding.
+- Never write business or private information: partner or customer names tied to commercial terms, prices, negotiated fees, deal status, people and roles, internal discussions, or who decided what and when. State the technical rule without the story ("the fee is set per partner, `fee_bps`").
+- Verify every claim against the source; anchor by symbol name, not line number.
+- A new module gets its doc and a README row in the same change.
