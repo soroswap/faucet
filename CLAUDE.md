@@ -1,64 +1,20 @@
 # soroswap/faucet
 
-## Entry summary
+One-page React app at faucet.soroswap.finance that mints Stellar testnet tokens. It only calls the
+Soroswap API's `POST /api/faucet`, which does the minting; the URL is hardcoded in `src/App.tsx`.
+Merging to `main` deploys it.
 
-Single-page React + Vite web app that lets a developer mint Stellar **testnet** tokens into a wallet address.
-It exposes no API of its own. It is a thin client over one call: `POST https://api.soroswap.finance/api/faucet?address=&contract=` (`src/App.tsx:8`).
-Networks: only the `testnet` entry of the catalog is read (`src/App.tsx:32`); `mainnet` is empty and `standalone` is unused (`src/assets/tokens.ts:3`, `:107`).
-Assets funded: 13, in two separate sections. The "Testnet Tokens" grid renders the 12 non-XLM entries of `src/assets/tokens.ts:7` (XTAR, USDC, XRP, ARST, AQUA, EURC, BTC, BRL, UXIV, CYON, JAMN, VEOF); XLM is filtered out of that grid and rendered on its own from `src/assets/nativeTokens.ts:5`.
-It consumes the Soroswap faucet API and its own vendored token list. No wallet SDK, no Stellar SDK, no backend, no env vars.
-
-## Stack
-
-React 19 + TypeScript 5.9 + Vite 7, ESLint 9 flat config (`package.json:12-29`, `eslint.config.js:8`). pnpm lockfile is committed. Runtime deps are `react` and `react-dom` only (`package.json:12-15`).
-
-## Layout
-
-| Path | What it is |
-|---|---|
-| `src/App.tsx` | The whole app: `mintToken` client plus the `App` component. |
-| `src/main.tsx` | React root mount (`src/main.tsx:6`). |
-| `src/assets/tokens.ts` | Vendored token catalog per network. |
-| `src/assets/nativeTokens.ts` | XLM entry and `XLM_CONTRACT_TESTNET` (`src/assets/nativeTokens.ts:3`). |
-| `src/types.ts` | `Token`, `NetworkTokens`. |
-| `docs/modules/` | Module docs, see "Module docs" below. |
-
-## How to run
-
-From `package.json:6-11` (and `README.md:48-63`, `:88-91`):
-
-```bash
-npm install     # README.md:43
-npm run dev     # vite, serves http://localhost:5173 (README.md:53)
-npm run build   # tsc -b && vite build
-npm run preview # serve the production build
-npm run lint    # eslint .
-```
-
-No test script and no test runner exist.
-
-## Gotchas
-
-- Wallet address is validated only by a trim/non-empty check (`src/App.tsx:43`); anything else is forwarded to the API. **This looseness is load-bearing** — it is the only reason a smart-wallet `C...` address reaches the faucet. Do not tighten it into a `G...` validator. See [faucet-app.md](docs/modules/faucet-app.md).
-- XLM is filtered out of the testnet grid (`src/App.tsx:34-36`) because `nativeTokens` renders it separately. Change the contract in one file only and it shows twice.
-- The API URL is hardcoded (`src/App.tsx:8`). Pointing the app at another environment means editing source.
-- `mintToken` is typed `Promise<void>` but returns `response.json()` (`src/App.tsx:7`, `:20`). The response body is never used.
-- One shared status banner, so concurrent mints overwrite each other's message (`src/App.tsx:28`, `:53-55`).
-
-## Cross-repo dependencies
-
-- **Soroswap faucet API** (`api.soroswap.finance`), the service that actually funds accounts. Sole external dependency: `src/App.tsx:8`, documented at `README.md:81-84`. This repo breaks entirely if that endpoint moves.
-- **Soroswap token contracts on testnet/standalone**: contract IDs are copied into `src/assets/tokens.ts` and `src/assets/nativeTokens.ts:3`. They must stay in sync with whatever the faucet API can mint. There is no import of a shared token-list package; `package.json:12-15` lists only React.
-- **Consumers**: nothing in this repo references a downstream PaltaLabs/Soroswap repo, and no consumer could be verified from inside this repository. Whether the Soroswap frontend links to this faucet is _TBD, unverified_.
+- Commands: `pnpm install`, `pnpm dev`, `pnpm lint`, `pnpm build` (also the typecheck). There are no tests.
+  The README says npm, but the committed lockfile is pnpm's.
+- Do not add a `G...` check to the wallet address. Accepting any non-empty string is deliberate: it is
+  what lets smart wallets (`C...` addresses) use the faucet.
+- `src/assets/tokens.ts` is a hand copy of `public/tokens.json` in `soroswap/core`. After a testnet
+  redeploy there, copy it again or the faucet keeps offering stale tokens. The testnet XLM address is
+  repeated in `src/assets/nativeTokens.ts`; change both together.
 
 ## Module docs
 
-`docs/modules/README.md` routes each source path to one doc. Before changing a module, read only its doc, never the whole folder.
-
-A module doc holds only what the code can't tell you: quirks, invariants, footguns, and contracts with other modules. No file maps, endpoint lists, changelogs or dates; git has the history.
-
-- Update the doc only when your change adds, changes or invalidates one of those. Rewrite the affected lines and delete what is no longer true; don't append.
-- Budget: 150 lines and 8 KB per doc. Over budget means prune before adding.
-- Never write business or private information: partner or customer names tied to commercial terms, prices, negotiated fees, deal status, people and roles, internal discussions, or who decided what and when. State the technical rule without the story ("the fee is set per partner, `fee_bps`").
-- Verify every claim against the source; anchor by symbol name, not line number.
-- A new module gets its doc and a README row in the same change.
+`docs/modules/README.md` routes each source path to one doc. Read only the doc of the module you change.
+They hold what the code can't tell you: quirks, invariants, contracts with other modules. When your
+change alters one of those, rewrite that line in the same change. No file maps, changelogs or dates,
+150 lines max per doc, and never business or private information (partner terms, prices, people, deals).
